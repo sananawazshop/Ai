@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Background Remover | Image on Image Effect</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #007bff;
+            --primary-hover: #0056b3;
+            --light-gray: #f0f2f5;
+            --medium-gray: #ddd;
+            --dark-gray: #333;
+            --text-color: #4f4f4f;
+            --white-color: #ffffff;
+            --box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Poppins', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--light-gray);
+            margin: 0;
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header {
+            background-color: var(--white-color);
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .page-layout {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            flex-grow: 1;
+            padding: 2rem 1rem;
+            gap: 2rem;
+        }
+
+        .ad-space {
+            width: 160px;
+            height: 600px;
+            background-color: var(--white-color);
+            border: 1px dashed var(--medium-gray);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 14px;
+            color: #999;
+            position: sticky;
+            top: 2rem;
+        }
+
+        main.container {
+            text-align: center;
+            background: var(--white-color);
+            padding: 2.5rem;
+            border-radius: 12px;
+            box-shadow: var(--box-shadow);
+            width: 100%;
+            max-width: 550px;
+            transition: all 0.3s ease;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 600;
+            margin-top: 0;
+            margin-bottom: 0.5rem;
+            color: var(--dark-gray);
+        }
+
+        p.subtitle {
+            margin-bottom: 2rem;
+            font-size: 1.1rem;
+            color: #666;
+        }
+
+        #tool-area { display: block; }
+        #result-area { display: none; } /* Hidden by default */
+
+        #result-image {
+            max-width: 100%;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        
+        .loader {
+            display: none;
+            margin: 2rem auto;
+            border: 5px solid var(--light-gray);
+            border-top: 5px solid var(--primary-color);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .action-buttons {
+            margin-top: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .btn {
+            display: none;
+            width: 100%;
+            max-width: 300px;
+            padding: 0.85rem 1rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        #download-button { background-color: var(--primary-color); color: var(--white-color); }
+        #download-button:hover { background-color: var(--primary-hover); transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0, 123, 255, 0.3); }
+        #reset-button { background-color: transparent; color: var(--primary-color); border: 2px solid var(--primary-color); }
+        #reset-button:hover { background-color: var(--primary-color); color: var(--white-color); }
+
+        footer { text-align: center; padding: 1.5rem; color: #888; font-size: 0.9rem; }
+
+        @media (max-width: 1024px) { .ad-space { display: none; } }
+        @media (max-width: 600px) {
+            body { padding: 0; }
+            .page-layout { padding: 1rem; }
+            main.container { padding: 1.5rem; }
+            h1 { font-size: 1.5rem; }
+            p.subtitle { font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>AI Background Remover</header>
+
+    <div class="page-layout">
+        <aside class="ad-space left-ad">Ad Space<br>(160x600)</aside>
+
+        <main class="container">
+            <div id="tool-area">
+                <h1>Remove Image Background</h1>
+                <p class="subtitle">100% automatically and free</p>
+                <background-remover></background-remover>
+                <div class="loader" id="loader"></div>
+            </div>
+
+            <div id="result-area">
+                <h1>Here is Your Image!</h1>
+                <p class="subtitle">The background has been layered behind the subject.</p>
+                <img id="result-image" src="" alt="Processed Image">
+            </div>
+            
+            <div class="action-buttons">
+                <a class="btn" id="download-button" href="#" download="composite-image.png">Download Image</a>
+                <button class="btn" id="reset-button">Process Another Image</button>
+            </div>
+        </main>
+
+        <aside class="ad-space right-ad">Ad Space<br>(160x600)</aside>
+    </div>
+    
+    <canvas id="compositing-canvas" style="display:none;"></canvas>
+
+    <footer>&copy; 2025 only sananawaz. All Rights Reserved.</footer>
+
+    <script type="module" src="https://cdn.jsdelivr.net/npm/@ligrila/background-remover@0.3.8/dist/background-remover.es.js"></script>
+    <script type="module">
+        const bgRemover = document.querySelector('background-remover');
+        const toolArea = document.getElementById('tool-area');
+        const resultArea = document.getElementById('result-area');
+        const resultImage = document.getElementById('result-image');
+        const loader = document.getElementById('loader');
+        const downloadButton = document.getElementById('download-button');
+        const resetButton = document.getElementById('reset-button');
+        const canvas = document.getElementById('compositing-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let originalImageFile = null;
+
+        // Function to combine the images
+        function createCompositeImage(backgroundImageFile, foregroundImageSrc) {
+            const bgReader = new FileReader();
+            
+            bgReader.onload = function(e) {
+                const bgImage = new Image();
+                bgImage.onload = function() {
+                    const fgImage = new Image();
+                    fgImage.onload = function() {
+                        // Set canvas size to match the image
+                        canvas.width = bgImage.width;
+                        canvas.height = bgImage.height;
+
+                        // Draw background image
+                        ctx.drawImage(bgImage, 0, 0);
+
+                        // Draw foreground image on top
+                        ctx.drawImage(fgImage, 0, 0);
+
+                        // Get the final image as a data URL
+                        const finalImageSrc = canvas.toDataURL('image/png');
+                        
+                        // Display the result
+                        resultImage.src = finalImageSrc;
+                        toolArea.style.display = 'none';
+                        loader.style.display = 'none';
+                        resultArea.style.display = 'block';
+
+                        // Update download button and show action buttons
+                        downloadButton.href = finalImageSrc;
+                        downloadButton.style.display = 'block';
+                        resetButton.style.display = 'block';
+                    };
+                    fgImage.src = foregroundImageSrc;
+                };
+                bgImage.src = e.target.result;
+            };
+            bgReader.readAsDataURL(backgroundImageFile);
+        }
+
+        // Listen for when a file is selected inside the component
+        bgRemover.addEventListener('bg-file-selected', (e) => {
+            originalImageFile = e.detail;
+        });
+
+        // Show loader when processing starts
+        bgRemover.addEventListener('bg-is-loading', () => {
+            // Hide just the component, not the whole tool-area
+            bgRemover.style.display = 'none';
+            loader.style.display = 'block';
+        });
+
+        // When the background is removed, start the composition
+        bgRemover.addEventListener('bg-removed', (e) => {
+            const foregroundSrc = e.detail;
+            if (originalImageFile) {
+                createCompositeImage(originalImageFile, foregroundSrc);
+            }
+        });
+
+        // Reset the tool
+        resetButton.addEventListener('click', () => {
+            originalImageFile = null;
+            toolArea.style.display = 'block';
+            resultArea.style.display = 'none';
+            downloadButton.style.display = 'none';
+            resetButton.style.display = 'none';
+            bgRemover.style.display = 'block';
+
+            // Reset the component by replacing it
+            const newBgRemover = document.createElement('background-remover');
+            bgRemover.parentNode.replaceChild(newBgRemover, bgRemover);
+            // Re-attach listeners to the new instance
+            document.location.reload(); // Simple way to reset state and listeners
+        });
+    </script>
+</body>
+</html>
